@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>relay</title><p id="s">loading…</p>
+<script>
+// 一時：Meta Business Suite（CSP で外部 fetch 不可）へ動画を渡す中継。動画は audio-ecosystem の staging-shapes ブランチ（raw）から読む。?f=ja00_salt_wolf.mp4&sha=<commit>。予約が終わったら staging ごと削除する。
+const q=new URLSearchParams(location.search),f=q.get('f'),sha=q.get('sha'),to='https://business.facebook.com',S=t=>document.getElementById('s').textContent=t;
+(async()=>{let b=null;for(let k=0;k<3&&!b;k++){try{S('loading');const r=await fetch('https://raw.githubusercontent.com/sawwaudio/audio-ecosystem/'+sha+'/'+f);if(!r.ok)throw new Error('HTTP '+r.status);b=await r.arrayBuffer()}catch(e){S('retry '+e);await new Promise(r=>setTimeout(r,1500))}}
+ if(!b){S('ERR');return}const T=window.opener||(window.parent!==window?window.parent:null);if(!T){S('ERR no target');return}T.postMessage({saeFiles:true,files:[{name:f,buf:b}]},to,[b]);S('sent')})();
+</script>
